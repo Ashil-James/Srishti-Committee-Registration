@@ -63,6 +63,19 @@ const committeeSlice = createSlice({
       state.error = null;
       state.detailError = null;
     },
+    upsertCommittee(state, action) {
+      const updated = action.payload;
+      if (!updated?.id) return;
+      const index = state.items.findIndex((item) => item.id === updated.id);
+      if (index >= 0) {
+        state.items[index] = updated;
+      } else {
+        state.items.push(updated);
+      }
+      if (state.selectedCommittee?.id === updated.id) {
+        state.selectedCommittee = updated;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -142,6 +155,7 @@ export const {
   resetFilters,
   selectCommitteeById,
   clearCommitteeError,
+  upsertCommittee,
 } = committeeSlice.actions;
 
 export const selectCommitteesState = (state) => state.committees;

@@ -37,6 +37,9 @@ create table if not exists public.applications (
 create index if not exists applications_committee_submitted_idx
   on public.applications (committee_id, submitted_at desc);
 
+create index if not exists applications_submitted_idx
+  on public.applications (submitted_at desc);
+
 -- 3. FAQs table (stores all frequently asked questions and homepage preview flags)
 create table if not exists public.faqs (
   id text primary key,
@@ -84,11 +87,33 @@ create table if not exists public.site_config (
 -- 7. Admin allowlist table tied to Supabase Auth users
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
+  username text,
   email text not null unique,
   created_at timestamptz not null default now()
 );
 
--- 8. Helper function for admin RLS policies
+alter table public.admins
+  add column if not exists username text;
+
+create unique index if not exists admins_username_lower_uidx
+  on public.admins (lower(username))
+  where username is not null;
+
+-- 8. Helper functions for admin login resolution and RLS policies
+create or replace function public.resolve_admin_login_email(p_identifier text)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select email
+  from public.admins
+  where lower(username) = lower(trim(coalesce(p_identifier, '')))
+     or lower(email) = lower(trim(coalesce(p_identifier, '')))
+  limit 1;
+$$;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -117,6 +142,7 @@ grant insert on public.applications to anon, authenticated;
 grant select, update on public.applications to authenticated;
 grant insert, update, delete on public.committees, public.faqs, public.departments, public.semesters, public.site_config to authenticated;
 grant select on public.admins to authenticated;
+grant execute on function public.resolve_admin_login_email(text) to anon, authenticated;
 
 -- 11. Policies: committees (public read; admins can manage)
 drop policy if exists "Public can read committees" on public.committees;
@@ -344,3 +370,162 @@ values (
   '[{"id": "website", "label": "saintgits.org", "href": "https://saintgits.org"}, {"id": "instagram", "label": "Instagram", "href": "#social-instagram"}, {"id": "linkedin", "label": "LinkedIn", "href": "#social-linkedin"}]'::jsonb
 )
 on conflict (id) do nothing;
+
+-- 20. Seed default SRISHTI admin account (Admin_Srishti_Committee / Srishti@2026)
+create extension if not exists pgcrypto;
+
+do $$
+declare
+  v_username constant text := 'Admin_Srishti_Committee';
+  v_email constant text := 'admin_srishti_committee@srishti2026.org';
+  v_password constant text := 'Srishti@2026';
+  v_user_id uuid;
+  v_password_hash text;
+begin
+  perform set_config('search_path', 'public, auth, extensions', true);
+
+  v_password_hash := crypt(v_password, gen_salt('bf'));
+
+  select a.user_id
+    into v_user_id
+  from public.admins a
+  where lower(a.username) = lower(v_username)
+     or lower(a.email) = lower(v_email)
+  limit 1;
+
+  if v_user_id is null then
+    select u.id
+      into v_user_id
+    from auth.users u
+    where lower(u.email) = lower(v_email)
+    limit 1;
+  end if;
+
+  if v_user_id is null then
+    v_user_id := gen_random_uuid();
+
+    insert into auth.users (
+      instance_id,
+      id,
+      aud,
+      role,
+      email,
+      encrypted_password,
+      email_confirmed_at,
+      last_sign_in_at,
+      raw_app_meta_data,
+      raw_user_meta_data,
+      created_at,
+      updated_at,
+      confirmation_token,
+      recovery_token,
+      email_change,
+      email_change_token_new,
+      email_change_token_current,
+      email_change_confirm_status,
+      phone_change,
+      phone_change_token,
+      reauthentication_token,
+      is_sso_user,
+      is_anonymous
+    )
+    values (
+      '00000000-0000-0000-0000-000000000000',
+      v_user_id,
+      'authenticated',
+      'authenticated',
+      v_email,
+      v_password_hash,
+      now(),
+      now(),
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      jsonb_build_object('username', v_username, 'role', 'admin'),
+      now(),
+      now(),
+      '',
+      '',
+      '',
+      '',
+      '',
+      0,
+      '',
+      '',
+      '',
+      false,
+      false
+    );
+  else
+    update auth.users
+    set
+      email = v_email,
+      encrypted_password = v_password_hash,
+      email_confirmed_at = coalesce(email_confirmed_at, now()),
+      raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"provider":"email","providers":["email"]}'::jsonb,
+      raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('username', v_username, 'role', 'admin'),
+      confirmation_token = coalesce(confirmation_token, ''),
+      recovery_token = coalesce(recovery_token, ''),
+      email_change = coalesce(email_change, ''),
+      email_change_token_new = coalesce(email_change_token_new, ''),
+      email_change_token_current = coalesce(email_change_token_current, ''),
+      email_change_confirm_status = coalesce(email_change_confirm_status, 0),
+      phone_change = coalesce(phone_change, ''),
+      phone_change_token = coalesce(phone_change_token, ''),
+      reauthentication_token = coalesce(reauthentication_token, ''),
+      is_sso_user = coalesce(is_sso_user, false),
+      is_anonymous = coalesce(is_anonymous, false),
+      updated_at = now()
+    where id = v_user_id;
+  end if;
+
+  if not exists (
+    select 1
+    from auth.identities i
+    where i.user_id = v_user_id
+      and i.provider = 'email'
+  ) then
+    insert into auth.identities (
+      id,
+      user_id,
+      identity_data,
+      provider,
+      provider_id,
+      last_sign_in_at,
+      created_at,
+      updated_at
+    )
+    values (
+      gen_random_uuid(),
+      v_user_id,
+      jsonb_build_object(
+        'sub', v_user_id::text,
+        'email', v_email,
+        'email_verified', true,
+        'phone_verified', false
+      ),
+      'email',
+      v_user_id::text,
+      now(),
+      now(),
+      now()
+    );
+  else
+    update auth.identities
+    set
+      identity_data = coalesce(identity_data, '{}'::jsonb) || jsonb_build_object(
+        'sub', v_user_id::text,
+        'email', v_email,
+        'email_verified', true,
+        'phone_verified', false
+      ),
+      updated_at = now()
+    where user_id = v_user_id
+      and provider = 'email';
+  end if;
+
+  insert into public.admins (user_id, username, email)
+  values (v_user_id, v_username, v_email)
+  on conflict (user_id) do update
+  set
+    username = excluded.username,
+    email = excluded.email;
+end $$;

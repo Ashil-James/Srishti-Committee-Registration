@@ -19,7 +19,11 @@ export default function Navbar() {
   const { pathname, key } = useLocation();
   const details = useMatch('/committees/:id');
   const application = useMatch('/apply/:committeeId');
-  const showApply = !details && !application && pathname !== '/success';
+  const showApply =
+    !details &&
+    !application &&
+    pathname !== '/success' &&
+    pathname !== '/admin';
   const activePath = details || application ? '/committees' : pathname;
   const dispatch = useDispatch();
   const open = useSelector(selectMobileMenuOpen);

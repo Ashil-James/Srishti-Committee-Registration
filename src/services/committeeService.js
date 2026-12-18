@@ -1,7 +1,7 @@
 import { getSupabaseClient } from '../lib/supabase';
 import { normalizeSupabaseError } from './api';
 
-function mapCommitteeRow(row) {
+export function mapCommitteeRow(row) {
   return {
     id: row.id,
     name: row.name,

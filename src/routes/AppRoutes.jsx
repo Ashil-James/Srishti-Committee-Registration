@@ -6,6 +6,7 @@ import CommitteeDetailsPage from '../pages/CommitteeDetailsPage';
 import Apply from '../pages/Apply';
 import Success from '../pages/Success';
 import FAQ from '../pages/FAQ';
+import Admin from '../pages/Admin';
 import NotFound from '../pages/NotFound';
 
 export default function AppRoutes() {
@@ -18,6 +19,7 @@ export default function AppRoutes() {
         <Route path="/apply/:committeeId" element={<Apply />} />
         <Route path="/success" element={<Success />} />
         <Route path="/faq" element={<FAQ />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
