@@ -136,6 +136,11 @@
   .nav-link:hover::after { transform: scaleX(1); }
 }
 
+#overview {
+  --typing-ms: 1425;
+  --typing-duration: calc(var(--typing-ms) * 1ms);
+  --keystroke: calc(var(--typing-duration) / 15);
+}
 @keyframes type-glyph {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -145,7 +150,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .title-glyph, .title-caret {
-    --keystroke: 95ms;
     animation-duration: var(--keystroke);
     animation-delay: calc(var(--step) * var(--keystroke));
   }
@@ -168,7 +172,7 @@
     display: block;
     mask: linear-gradient(115deg, transparent 42%, black 50%, transparent 58%) 100% 0 / 300% 100%;
     filter: brightness(1.55);
-    animation: ascii-sweep 7s ease-in-out infinite;
+    animation: ascii-sweep 7s ease-in-out var(--typing-duration) infinite;
   }
   .nav-link::after { transition: transform 180ms ease-out; }
   .action-button:active { transform: scale(.98); }
