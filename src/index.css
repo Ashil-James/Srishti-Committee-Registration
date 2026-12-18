@@ -136,15 +136,18 @@
   .nav-link:hover::after { transform: scaleX(1); }
 }
 
-@keyframes knot-settle {
-  from { rotate: -7deg; scale: .965; }
-  to { rotate: 0deg; scale: 1; }
+.ascii-highlight { display: none; }
+@keyframes ascii-sweep {
+  0% { mask-position: 100% 0; }
+  55%, 100% { mask-position: 0 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .festival-art canvas {
-    animation: knot-settle 1.25s cubic-bezier(.22,.7,.22,1);
-    transition: transform 850ms cubic-bezier(.22,.7,.22,1);
+  .ascii-highlight {
+    display: block;
+    mask: linear-gradient(115deg, transparent 42%, black 50%, transparent 58%) 100% 0 / 300% 100%;
+    filter: brightness(1.55);
+    animation: ascii-sweep 7s ease-in-out infinite;
   }
   .nav-link::after { transition: transform 180ms ease-out; }
   .action-button:active { transform: scale(.98); }
@@ -155,7 +158,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .festival-art:hover canvas { transform: rotate(4deg); }
     .committee-card:hover { transform: translateY(-3px); }
     .committee-card:hover .lucide-arrow-up-right,
     .action-button:hover .lucide-arrow-up-right {
