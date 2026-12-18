@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --bg-main: #0B0C0E;
+    --bg-secondary: #101114;
+    --bg-card: #151619;
+    --bg-elevated: #26272B;
+    --accent-orange: #FF7135;
+    --accent-mint: #72DAA5;
+    --text-primary: #F6F6F4;
+    --text-secondary: #B9BAC1;
+    --text-muted: #A0A2AC;
+    --border-subtle: rgba(255,255,255, 0.08);
+  }
+
+  html {
+    background-color: #0B0C0E;
+    color: #F6F6F4;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #0B0C0E;
+    color: #F6F6F4;
+    overflow-x: hidden;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #FF7135;
+    outline-offset: 2px;
+  }
+
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+@layer components {
+  .home-heading {
+    @apply flex items-start gap-3;
+  }
+  .home-heading::before {
+    content: "";
+    @apply ml-1 mt-[.18em] h-[.78em] w-3 shrink-0 -skew-x-[22deg] border-x-4 border-[#FF7135];
+  }
+  .home-link {
+    @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#FF804B] transition-colors hover:text-[#FFAA7F];
+  }
+}
+
+@layer utilities {
+  .surface-card {
+    background-color: #151619;
+    border: 1px solid rgba(255,255,255, 0.08);
+  }
+
+  .surface-elevated {
+    background-color: #26272B;
+    border: 1px solid rgba(255,255,255, 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+.section-title {
+  font-size: clamp(1.6rem, 2.5vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+.festival-art::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  background:
+    linear-gradient(#fff1 1px, transparent 1px) center / 7% 9%,
+    linear-gradient(90deg, #fff1 1px, transparent 1px) center / 7% 9%,
+    radial-gradient(ellipse, #ff510019, transparent 68%);
+  mask-image: radial-gradient(ellipse, black 40%, transparent 74%);
+}
+@media (max-width: 640px) {
+  input, textarea, select { font-size: 16px !important; }
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto .875rem 0;
+  height: 2px;
+  background: var(--accent-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.nav-link:is([aria-current], :focus-visible)::after {
+  transform: scaleX(1);
+}
+.field-control:focus, .field-control[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px rgb(255 113 53 / 12%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after { transform: scaleX(1); }
+}
+
+@keyframes knot-settle {
+  from { rotate: -7deg; scale: .965; }
+  to { rotate: 0deg; scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .festival-art canvas {
+    animation: knot-settle 1.25s cubic-bezier(.22,.7,.22,1);
+    transition: transform 850ms cubic-bezier(.22,.7,.22,1);
+  }
+  .nav-link::after { transition: transform 180ms ease-out; }
+  .action-button:active { transform: scale(.98); }
+  .action-button svg:not(.animate-spin),
+  .committee-card .lucide-arrow-up-right,
+  a .lucide-arrow-right {
+    transition: transform 180ms ease-out, color 180ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .festival-art:hover canvas { transform: rotate(4deg); }
+    .committee-card:hover { transform: translateY(-3px); }
+    .committee-card:hover .lucide-arrow-up-right,
+    .action-button:hover .lucide-arrow-up-right {
+      transform: translate(2px, -2px);
+    }
+    a:hover .lucide-arrow-right,
+    .action-button:hover .lucide-arrow-right {
+      transform: translateX(3px);
+    }
+    .action-button:hover .lucide-arrow-left { transform: translateX(-3px); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
