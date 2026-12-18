@@ -136,6 +136,27 @@
   .nav-link:hover::after { transform: scaleX(1); }
 }
 
+@keyframes type-glyph {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes show-caret {
+  from, to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .title-glyph, .title-caret {
+    --keystroke: 95ms;
+    animation-duration: var(--keystroke);
+    animation-delay: calc(var(--step) * var(--keystroke));
+  }
+  .title-glyph {
+    animation-name: type-glyph;
+    animation-timing-function: step-end;
+    animation-fill-mode: backwards;
+  }
+  .title-caret { animation-name: show-caret; }
+}
+
 .ascii-highlight { display: none; }
 @keyframes ascii-sweep {
   0% { mask-position: 100% 0; }
