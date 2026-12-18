@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Download, Lock, LockOpen, Search, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { getCommitteeIcon } from '../../utils/committeeIcons';
@@ -17,7 +17,7 @@ function filterApplicantsByQuery(list, query) {
       app.fullName.toLowerCase().includes(normalized) ||
       app.email.toLowerCase().includes(normalized) ||
       app.phoneNumber.includes(normalized) ||
-      app.referenceId.toLowerCase().includes(normalized) ||
+      (app.referenceId || '').toLowerCase().includes(normalized) ||
       app.department.toLowerCase().includes(normalized)
   );
 }
@@ -88,8 +88,19 @@ export default function CommitteeRegistrationsPanel({
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[310px_minmax(0,1fr)]">
-      <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+    <div className="grid grid-cols-1 gap-4 xl:gap-6 xl:grid-cols-[270px_minmax(0,1fr)]">
+      <select
+        aria-label="Choose committee"
+        value={activeSelection}
+        onChange={event => onSelectCommitteeId(event.target.value)}
+        className="h-11 w-full min-w-0 truncate rounded-md border border-[#303136] bg-[#151619] px-3 text-sm xl:hidden"
+      >
+        <option value={ALL_GROUPED_KEY}>All committees ({totalApplicantsAll})</option>
+        {committees.map(team => (
+          <option key={team.id} value={team.id}>{team.name} ({applicationsByCommittee[team.id]?.length || 0})</option>
+        ))}
+      </select>
+      <aside className="hidden space-y-3 xl:sticky xl:top-24 xl:block xl:self-start">
         <div className="relative">
           <Search
             size={15}
@@ -128,7 +139,7 @@ export default function CommitteeRegistrationsPanel({
                 : 'text-[#F6F6F4] hover:bg-white/[0.04]'
             )}
           >
-            <span>All committees (grouped)</span>
+            <span>All committees</span>
             <span className="rounded bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#B9BAC1]">
               {totalApplicantsAll}
             </span>
@@ -181,7 +192,7 @@ export default function CommitteeRegistrationsPanel({
         </div>
       </aside>
 
-      <div className="min-w-0 space-y-5">
+      <div className="min-w-0 space-y-4">
         <div className="relative max-w-md">
           <Search
             size={15}
@@ -192,7 +203,7 @@ export default function CommitteeRegistrationsPanel({
             type="text"
             value={applicantSearch}
             onChange={(event) => setApplicantSearch(event.target.value)}
-            placeholder="Search people by name, department, phone, email, or ID..."
+            placeholder="Search applicants"
             aria-label="Search committee applicants"
             className="field-control h-10 w-full rounded-md border border-[#303136] bg-[#151619] pl-9 pr-8 text-sm text-[#F6F6F4] placeholder:text-[#A0A2AC] focus:border-[#FF7135]/60 focus:outline-none"
           />
@@ -226,7 +237,7 @@ export default function CommitteeRegistrationsPanel({
               return (
                 <section
                   key={committee.id}
-                  className="space-y-3 rounded-xl border border-[#303136] bg-[#101114] p-4 sm:p-5"
+                  className="space-y-3 rounded-lg border border-[#303136] bg-[#101114] p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
@@ -249,7 +260,7 @@ export default function CommitteeRegistrationsPanel({
 
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
-                        variant={isOpen ? 'outline' : 'primary'}
+                        variant="outline"
                         size="sm"
                         loading={toggling}
                         disabled={toggling}
@@ -266,7 +277,7 @@ export default function CommitteeRegistrationsPanel({
                           ) : (
                             <LockOpen size={13} aria-hidden="true" />
                           ))}
-                        {isOpen ? 'Close committee' : 'Open committee'}
+                        {isOpen ? 'Close' : 'Open'}
                       </Button>
 
                       {committeeApplicants.length > 0 && (
@@ -322,7 +333,7 @@ export default function CommitteeRegistrationsPanel({
               ).length;
 
               return (
-                <div className="rounded-xl border border-[#303136] bg-[#151619] p-4 sm:p-5">
+                <div className="border-b border-[#303136] pb-4">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-3">
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#FF7135]/10 text-[#FF804B]">
@@ -330,7 +341,7 @@ export default function CommitteeRegistrationsPanel({
                       </span>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-lg font-bold tracking-tight text-[#F6F6F4]">
+                          <h2 className="text-base font-bold tracking-tight text-[#F6F6F4]">
                             {selectedCommittee.name}
                           </h2>
                           <CommitteeStatusBadge status={selectedCommittee.status} />
@@ -344,7 +355,7 @@ export default function CommitteeRegistrationsPanel({
 
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
-                        variant={isOpen ? 'outline' : 'primary'}
+                        variant="outline"
                         size="sm"
                         loading={toggling}
                         disabled={toggling}
@@ -361,7 +372,7 @@ export default function CommitteeRegistrationsPanel({
                           ) : (
                             <LockOpen size={14} aria-hidden="true" />
                           ))}
-                        {isOpen ? 'Close committee' : 'Open committee'}
+                        {isOpen ? 'Close' : 'Open'}
                       </Button>
 
                       <Button

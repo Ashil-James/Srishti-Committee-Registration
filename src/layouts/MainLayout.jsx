@@ -3,11 +3,29 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 
-/**
- * Shared layout shell wrapping every route with a paper background,
- * sticky navigation, scroll handling, and footer.
- */
+import { useDispatch, useSelector } from 'react-redux';
+import { loadCommittees } from '../features/committees/committeeSlice';
+import { loadFaqs } from '../features/faqs/faqSlice';
+import { loadSiteConfig, selectSiteConfig } from '../features/site/siteSlice';
+import { loadFormOptions } from '../features/applications/applicationSlice';
+
 export default function MainLayout() {
+  const dispatch = useDispatch();
+  const siteConfig = useSelector(selectSiteConfig);
+
+  useEffect(() => {
+    dispatch(loadCommittees());
+    dispatch(loadFaqs());
+    dispatch(loadSiteConfig());
+    dispatch(loadFormOptions());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (siteConfig?.brandName) {
+      document.title = `${siteConfig.brandName} | Organizing Committee Recruitment`;
+    }
+  }, [siteConfig?.brandName]);
+
   const { pathname, hash } = useLocation();
 
   useEffect(() => {

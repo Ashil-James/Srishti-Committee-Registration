@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Download, Search, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { downloadApplicationsCsv } from '../../utils/csvExport';
@@ -44,7 +44,7 @@ export default function RecentRegistrationsPanel({
         app.fullName.toLowerCase().includes(normalized) ||
         app.email.toLowerCase().includes(normalized) ||
         app.phoneNumber.includes(normalized) ||
-        app.referenceId.toLowerCase().includes(normalized) ||
+        (app.referenceId || '').toLowerCase().includes(normalized) ||
         app.department.toLowerCase().includes(normalized) ||
         committeeName.includes(normalized)
       );
@@ -62,7 +62,7 @@ export default function RecentRegistrationsPanel({
 
   const filteredApplications = useMemo(() => {
     if (reviewFilter === 'all') return queryMatches;
-    return queryMatches.filter((app) => app.reviewStatus === reviewFilter);
+    return queryMatches.filter((app) => (app.reviewStatus || 'pending') === reviewFilter);
   }, [queryMatches, reviewFilter]);
 
   const displayedApplications = useMemo(() => {
@@ -78,7 +78,7 @@ export default function RecentRegistrationsPanel({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-4">
         <div className="relative w-full lg:max-w-md">
           <Search
             size={16}
@@ -90,8 +90,8 @@ export default function RecentRegistrationsPanel({
             role="searchbox"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search by student name, email, phone, ID, or committee"
-            aria-label="Search recent registrations"
+            placeholder="Search applicants"
+            aria-label="Search applications"
             className="field-control h-11 w-full rounded-md border border-[#303136] bg-[#151619] pl-10 pr-10 text-sm text-[#F6F6F4] placeholder:text-[#A0A2AC] focus:border-[#FF7135]/60 focus:outline-none"
           />
           {searchQuery && (
@@ -106,76 +106,59 @@ export default function RecentRegistrationsPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Filter registrations by review status"
-          >
-            {STATUS_FILTERS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={reviewFilter === id}
-                onClick={() => setReviewFilter(id)}
-                className={cn(
-                  'inline-flex h-10 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
-                  reviewFilter === id
-                    ? 'border-[#FF7135] bg-[#FF7135]/15 text-[#FF804B]'
-                    : 'border-[#303136] bg-[#151619] text-[#B9BAC1] hover:border-white/25 hover:text-white'
-                )}
-              >
-                {label}
-                <span className="font-mono text-[11px] tabular-nums opacity-80">
-                  {statusCounts[id]}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!filteredApplications.length}
-            onClick={() =>
-              downloadApplicationsCsv({
-                applications: filteredApplications,
-                committeeNameById,
-                filename: 'srishti-2026-recent-registrations.csv',
-              })
-            }
-          >
-            <Download size={14} aria-hidden="true" />
-            Export CSV
-          </Button>
+        <div
+          className="col-span-2 row-start-2 flex items-center justify-between gap-x-1 border-b border-[#303136] sm:justify-start sm:gap-x-7"
+          role="group"
+          aria-label="Filter registrations by review status"
+        >
+          {STATUS_FILTERS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={reviewFilter === id}
+              onClick={() => setReviewFilter(id)}
+              className={cn(
+                '-mb-px inline-flex min-h-12 flex-col items-center justify-center gap-1 border-b-2 text-xs sm:flex-row sm:gap-2 sm:text-sm font-medium transition-colors',
+                reviewFilter === id
+                  ? 'border-[#FF7135] text-[#FF804B]'
+                  : 'border-transparent text-[#B9BAC1] hover:text-white'
+              )}
+            >
+              {label}
+              <span className="font-mono text-[11px] tabular-nums opacity-80">
+                {statusCounts[id]}
+              </span>
+            </button>
+          ))}
         </div>
+
+        <Button
+          variant="outline"
+          className="col-start-2 row-start-1 h-11 px-3"
+          aria-label="Export CSV" title="Export CSV"
+          size="sm"
+          disabled={!filteredApplications.length}
+          onClick={() =>
+            downloadApplicationsCsv({
+              applications: filteredApplications,
+              committeeNameById,
+              filename: 'srishti-2026-recent-registrations.csv',
+            })
+          }
+        >
+          <Download size={14} aria-hidden="true" />
+          <span className="hidden sm:inline">Export CSV</span>
+        </Button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A0A2AC]">
-        <p>
-          Showing{' '}
-          <span className="font-mono text-[#F6F6F4]">
-            {displayedApplications.length}
-          </span>{' '}
-          of{' '}
-          <span className="font-mono text-[#F6F6F4]">
-            {filteredApplications.length}
-          </span>{' '}
-          {filteredApplications.length === 1 ? 'registration' : 'registrations'} (newest first)
-        </p>
-
-        {!hasFilters && filteredApplications.length > RECENT_DEFAULT_LIMIT && (
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="font-medium text-[#FF804B] hover:text-[#FFAA7F]"
-          >
-            {isTruncated
-              ? `View all ${filteredApplications.length} registrations`
-              : `Show latest ${RECENT_DEFAULT_LIMIT} only`}
+      {!hasFilters && filteredApplications.length > RECENT_DEFAULT_LIMIT && (
+        <div className="flex items-center justify-between text-xs text-zinc-400">
+          <span>{isTruncated ? `Latest ${RECENT_DEFAULT_LIMIT} applications` : 'All applications'}</span>
+          <button type="button" onClick={() => setShowAll(prev => !prev)} className="text-[#FF804B]">
+            {isTruncated ? `Show all ${filteredApplications.length}` : 'Show latest only'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <ApplicationsList
         applications={displayedApplications}
@@ -184,10 +167,10 @@ export default function RecentRegistrationsPanel({
         updatingApplicationIds={updatingApplicationIds}
         onSelectApplicant={onSelectApplicant}
         onChangeReviewStatus={onChangeReviewStatus}
-        emptyTitle="No registrations match"
+        emptyTitle={applications.length ? 'No matches' : 'No applications yet'}
         emptyDescription={
           applications.length === 0
-            ? 'No students have submitted committee applications yet.'
+            ? 'New applications will appear here.'
             : 'Try clearing your search query or switching the review status filter.'
         }
         onResetFilters={

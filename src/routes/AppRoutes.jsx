@@ -12,6 +12,7 @@ import NotFound from '../pages/NotFound';
 export default function AppRoutes() {
   return (
     <Routes>
+      <Route path="/admin/*" element={<Admin />} />
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/committees" element={<Committees />} />
@@ -19,7 +20,6 @@ export default function AppRoutes() {
         <Route path="/apply/:committeeId" element={<Apply />} />
         <Route path="/success" element={<Success />} />
         <Route path="/faq" element={<FAQ />} />
-        <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

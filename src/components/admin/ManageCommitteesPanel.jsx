@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Lock, LockOpen, Search, Users, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { getCommitteeIcon } from '../../utils/committeeIcons';
@@ -61,7 +61,7 @@ export default function ManageCommitteesPanel({
             role="searchbox"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search committees to open or close..."
+            placeholder="Search committees"
             aria-label="Search committees"
             className="field-control h-11 w-full rounded-md border border-[#303136] bg-[#151619] pl-10 pr-10 text-sm text-[#F6F6F4] placeholder:text-[#A0A2AC] focus:border-[#FF7135]/60 focus:outline-none"
           />
@@ -78,7 +78,7 @@ export default function ManageCommitteesPanel({
         </div>
 
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex items-center justify-between gap-2 border-b border-[#303136] sm:gap-6"
           role="group"
           aria-label="Filter committees by status"
         >
@@ -89,10 +89,10 @@ export default function ManageCommitteesPanel({
               aria-pressed={statusFilter === id}
               onClick={() => setStatusFilter(id)}
               className={cn(
-                'inline-flex h-10 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
+                '-mb-px inline-flex h-11 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors',
                 statusFilter === id
-                  ? 'border-[#FF7135] bg-[#FF7135]/15 text-[#FF804B]'
-                  : 'border-[#303136] bg-[#151619] text-[#B9BAC1] hover:border-white/25 hover:text-white'
+                  ? 'border-[#FF7135] text-[#FF804B]'
+                  : 'border-transparent text-[#B9BAC1] hover:text-white'
               )}
             >
               {label}
@@ -115,7 +115,7 @@ export default function ManageCommitteesPanel({
           }}
         />
       ) : (
-        <div className="divide-y divide-white/[0.08] rounded-xl border border-[#303136] bg-[#141517]">
+        <div className="divide-y divide-white/[0.08] rounded-lg border border-[#303136] bg-[#141517]">
           {filteredCommittees.map((committee) => {
             const Icon = getCommitteeIcon(committee.icon);
             const isOpen = committee.status === 'open';
@@ -125,7 +125,7 @@ export default function ManageCommitteesPanel({
             return (
               <div
                 key={committee.id}
-                className="flex flex-col gap-4 p-4 transition-colors hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                className="flex flex-col gap-4 p-4 transition-colors hover:bg-white/[0.02] lg:flex-row lg:items-center lg:justify-between lg:px-5"
               >
                 <div className="flex min-w-0 items-start gap-3.5">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[#FF7135]/10 text-[#FF804B]">
@@ -133,9 +133,9 @@ export default function ManageCommitteesPanel({
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="text-sm font-bold text-[#F6F6F4] sm:text-base">
+                      <h2 className="text-sm font-bold text-[#F6F6F4] sm:text-base">
                         {committee.name}
-                      </h3>
+                      </h2>
                       <CommitteeStatusBadge status={committee.status} />
                     </div>
                     <p className="mt-1 line-clamp-1 text-xs text-[#A0A2AC]">
@@ -144,7 +144,7 @@ export default function ManageCommitteesPanel({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
                   <button
                     type="button"
                     onClick={() => onViewCommitteePeople(committee.id)}
@@ -156,7 +156,8 @@ export default function ManageCommitteesPanel({
                   </button>
 
                   <Button
-                    variant={isOpen ? 'outline' : 'primary'}
+                    variant="outline"
+                    aria-label={`${isOpen ? 'Close' : 'Open'} recruitment for ${committee.name}`}
                     size="sm"
                     loading={updating}
                     disabled={updating}
@@ -166,7 +167,7 @@ export default function ManageCommitteesPanel({
                         isOpen ? 'closed' : 'open'
                       )
                     }
-                    className="min-w-[148px]"
+                    className="min-w-[104px]"
                   >
                     {!updating &&
                       (isOpen ? (
@@ -179,8 +180,8 @@ export default function ManageCommitteesPanel({
                         ? 'Closing...'
                         : 'Opening...'
                       : isOpen
-                        ? 'Close committee'
-                        : 'Open committee'}
+                        ? 'Close'
+                        : 'Open'}
                   </Button>
                 </div>
               </div>
