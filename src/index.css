@@ -104,11 +104,27 @@
 .nav-link::after {
   content: "";
   position: absolute;
-  inset: auto .875rem 0;
+  inset: auto 0 2px;
   height: 2px;
   background: var(--accent-orange);
   transform: scaleX(0);
   transform-origin: left;
+}
+@media (max-width: 1023px) {
+  .nav-link::after {
+    inset: auto 0 auto auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .nav-link + .nav-link { border-top: 1px solid var(--border-subtle); }
+}
+@keyframes nav-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .nav-open { animation: nav-open 150ms ease-out; }
 }
 .nav-link:is([aria-current], :focus-visible)::after {
   transform: scaleX(1);
