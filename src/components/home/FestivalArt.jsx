@@ -3,7 +3,8 @@ import { glyphs } from '../common/festivalGlyphs';
 
 function drawLetter(canvas) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return [];
+  const cells = [];
   const shape = new Path2D(glyphs.S);
   ctx.resetTransform();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -31,8 +32,11 @@ function drawLetter(canvas) {
         ? `hsl(17 95% ${43 - depth * 2.2 + noise * 6}%)`
         : `hsl(${29 - shade * 18} 100% ${73 - shade * 27 + noise * 10}%)`;
       ctx.fillText(glyph, x * 2, y * 2);
+      // Stagger nearby rows so the leading edge reads as individual characters.
+      cells.push({ x: col * 12, y: row * 20, order: row + col * 0.12 + noise * 3 });
     }
   }
+  return cells.sort((a, b) => a.order - b.order);
 }
 
 export default function FestivalArt() {
@@ -40,8 +44,52 @@ export default function FestivalArt() {
   const light = useRef(null);
 
   useEffect(() => {
-    drawLetter(canvas.current);
-    light.current.getContext('2d')?.drawImage(canvas.current, 0, 0);
+    const target = canvas.current;
+    const source = light.current;
+    const ctx = target.getContext('2d');
+    const cells = drawLetter(source);
+    if (!ctx || !cells.length) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = Number(getComputedStyle(target).getPropertyValue('--typing-ms'));
+    const fade = 140;
+    const first = cells[0].order;
+    const range = cells.at(-1).order - first;
+    const start = performance.now();
+    let frame;
+    let index = 0;
+
+    function finish() {
+      cancelAnimationFrame(frame);
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, target.width, target.height);
+      ctx.drawImage(source, 0, 0);
+    }
+
+    function reveal(now) {
+      const elapsed = now - start;
+      if (elapsed >= duration) return finish();
+
+      // Only repaint cells still fading. Completed characters stay on the canvas.
+      for (let i = index; i < cells.length; i++) {
+        const { x, y, order } = cells[i];
+        const age = elapsed - (order - first) / range * (duration - fade);
+        if (age < 0) break;
+        ctx.globalAlpha = Math.min(1, age / fade);
+        ctx.clearRect(x, y, 12, 20);
+        ctx.drawImage(source, x, y, 12, 20, x, y, 12, 20);
+        if (age >= fade) index++;
+      }
+      frame = requestAnimationFrame(reveal);
+    }
+
+    if (motion.matches || !duration) return finish();
+    frame = requestAnimationFrame(reveal);
+    motion.addEventListener('change', finish);
+    return () => {
+      cancelAnimationFrame(frame);
+      motion.removeEventListener('change', finish);
+    };
   }, []);
 
   return (
