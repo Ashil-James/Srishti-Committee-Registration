@@ -142,7 +142,7 @@ export default function RecentRegistrationsPanel({
             downloadApplicationsCsv({
               applications: filteredApplications,
               committeeNameById,
-              filename: 'srishti-2026-recent-registrations.csv',
+              filename: 'srishti-2027-recent-registrations.csv',
             })
           }
         >

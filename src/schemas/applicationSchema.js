@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Zod validation schema for SRISHTI 2026 committee applications.
+ * Zod validation schema for SRISHTI 2027 committee applications.
  * Validate the role description only for returning organizers.
  */
 export const applicationSchema = z.object({

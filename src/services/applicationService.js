@@ -7,7 +7,7 @@ function buildReferenceId(committeeId) {
     typeof globalThis.crypto?.randomUUID === 'function'
       ? globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 6)
       : Math.random().toString(36).substring(2, 8);
-  return `SR26-${prefix}-${randomSource.toUpperCase()}`;
+  return `SR27-${prefix}-${randomSource.toUpperCase()}`;
 }
 
 /**

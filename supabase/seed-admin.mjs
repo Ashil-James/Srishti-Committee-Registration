@@ -32,8 +32,8 @@ const serviceRoleKey = (
 
 const adminUsername = process.env.ADMIN_USERNAME || 'Admin_Srishti_Committee';
 const adminEmail =
-  process.env.ADMIN_EMAIL || 'admin_srishti_committee@srishti2026.org';
-const adminPassword = process.env.ADMIN_PASSWORD || 'Srishti@2026';
+  process.env.ADMIN_EMAIL || 'admin_srishti_committee@srishti2027.org';
+const adminPassword = process.env.ADMIN_PASSWORD || 'Srishti@2027';
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error(

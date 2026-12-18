@@ -288,7 +288,7 @@ export default function CommitteeRegistrationsPanel({
                             downloadApplicationsCsv({
                               applications: committeeApplicants,
                               committeeNameById,
-                              filename: `srishti-2026-${committee.id}.csv`,
+                              filename: `srishti-2027-${committee.id}.csv`,
                             })
                           }
                         >
@@ -383,7 +383,7 @@ export default function CommitteeRegistrationsPanel({
                           downloadApplicationsCsv({
                             applications: selectedApplicants,
                             committeeNameById,
-                            filename: `srishti-2026-${selectedCommittee.id}.csv`,
+                            filename: `srishti-2027-${selectedCommittee.id}.csv`,
                           })
                         }
                       >

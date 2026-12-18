@@ -1,4 +1,4 @@
--- SRISHTI 2026 Committee Recruitment - Supabase Setup Script
+-- SRISHTI 2027 Committee Recruitment - Supabase Setup Script
 -- Run this in Supabase SQL Editor (Dashboard -> SQL Editor -> New query).
 -- Safe to re-run: preserves existing rows, committee statuses, and applications.
 
@@ -256,7 +256,7 @@ create policy "Users can check own admin status"
   to authenticated
   using (user_id = auth.uid());
 
--- 15. Seed all 22 official SRISHTI 2026 committees (preserves existing statuses if re-run)
+-- 15. Seed all 22 official SRISHTI 2027 committees (preserves existing statuses if re-run)
 insert into public.committees (
   id,
   name,
@@ -298,7 +298,7 @@ on conflict (id) do nothing;
 -- 16. Seed official FAQs
 insert into public.faqs (id, question, answer, preview, sort_order)
 values
-  ('who-can-apply', 'Who can apply for Srishti 2026?', 'Any current student at Saintgits College of Engineering can apply. Check each committee’s page for its responsibilities and helpful skills.', true, 1),
+  ('who-can-apply', 'Who can apply for Srishti 2027?', 'Any current student at Saintgits College of Engineering can apply. Check each committee’s page for its responsibilities and helpful skills.', true, 1),
   ('previous-experience', 'Do I need previous experience?', 'No. Every committee welcomes first-time applicants. If you’ve helped organize Srishti before, briefly describe your role on the form.', true, 2),
   ('multiple-committees', 'Can I apply to more than one committee?', 'Start with your first choice. If you’d like to apply to another team, check with the student coordinator before submitting a second application.', true, 3),
   ('selection-process', 'How are students selected?', 'Committee leads consider your interests and availability, along with the mix of departments on each team.', true, 4),
@@ -355,15 +355,15 @@ insert into public.site_config (
 )
 values (
   'default',
-  'SRISHTI 2026',
+  'SRISHTI 2027',
   '12th National Level Technical Fest',
-  'Srishti 2026 · Committee recruitment',
+  'Srishti 2027 · Committee recruitment',
   'Join the student teams behind the 12th National Technical Fest at Saintgits College of Engineering.',
   'Saintgits College of Engineering (Autonomous)',
   'Saintgits College of Engineering',
   'Kottayam, Kerala',
   'Saintgits, Kottayam',
-  '© 2026 SRISHTI',
+  '© 2027 SRISHTI',
   'Alphin D Thomas',
   '+91 90379 65019',
   'you@saintgits.org',
@@ -371,14 +371,14 @@ values (
 )
 on conflict (id) do nothing;
 
--- 20. Seed default SRISHTI admin account (Admin_Srishti_Committee / Srishti@2026)
+-- 20. Seed default SRISHTI admin account (Admin_Srishti_Committee / Srishti@2027)
 create extension if not exists pgcrypto;
 
 do $$
 declare
   v_username constant text := 'Admin_Srishti_Committee';
-  v_email constant text := 'admin_srishti_committee@srishti2026.org';
-  v_password constant text := 'Srishti@2026';
+  v_email constant text := 'admin_srishti_committee@srishti2027.org';
+  v_password constant text := 'Srishti@2027';
   v_user_id uuid;
   v_password_hash text;
 begin

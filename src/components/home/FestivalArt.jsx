@@ -26,7 +26,7 @@ function drawLetter(canvas) {
 
       const noise = Math.abs(Math.sin(col * 237.1 + row * 93.7) * 43758.5) % 1;
       const shade = (x + y) / 940;
-      const chars = depth ? '...::-=+/' : 'SRISHTI//2026#%+*';
+      const chars = depth ? '...::-=+/' : 'SRISHTI//2027#%+*';
       const glyph = chars[Math.floor(noise * chars.length)];
       ctx.fillStyle = depth
         ? `hsl(17 95% ${43 - depth * 2.2 + noise * 6}%)`

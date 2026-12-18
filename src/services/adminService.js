@@ -3,7 +3,7 @@ import { normalizeSupabaseError } from './api';
 import { mapCommitteeRow } from './committeeService';
 
 export const DEFAULT_ADMIN_USERNAME = 'Admin_Srishti_Committee';
-const DEFAULT_ADMIN_EMAIL = 'admin_srishti_committee@srishti2026.org';
+const DEFAULT_ADMIN_EMAIL = 'admin_srishti_committee@srishti2027.org';
 const VALID_COMMITTEE_STATUSES = new Set(['open', 'closed']);
 const VALID_REVIEW_STATUSES = new Set(['pending', 'shortlisted', 'rejected']);
 

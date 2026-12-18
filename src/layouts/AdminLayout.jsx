@@ -28,7 +28,7 @@ export default function AdminLayout({
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B0C0E]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-2 px-3 min-[360px]:px-5 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-8">
           <div className="flex h-16 items-center gap-3 lg:h-[72px]">
-            <span className="sr-only">Srishti 2026</span>
+            <span className="sr-only">Srishti 2027</span>
             <FestivalLettering inline className="w-[120px] sm:w-[146px]" />
             <span className="border-l border-white/20 pl-3 text-sm font-medium text-zinc-300">Admin</span>
           </div>

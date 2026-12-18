@@ -18,7 +18,7 @@ export default function FestivalLettering({ inline = false, typing = false, clas
         <Glyph key={i} d={glyphs[letter]} x={[0, 87, 175, 208, 295, 382, 469][i]} step={i} typing={typing} />
       ))}
       <g transform={inline ? "translate(536 0)" : "translate(0 100)"} fill="#FF7135">
-        {Array.from('2026', (digit, i) => (
+        {Array.from('2027', (digit, i) => (
           <Glyph key={i} d={glyphs[digit]} x={87 * i} step={8 + i} typing={typing} />
         ))}
         {!inline && [357, 392, 427].map((x, i) => (

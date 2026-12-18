@@ -14,7 +14,7 @@ function sanitizeCsvCell(value) {
 export function downloadApplicationsCsv({
   applications,
   committeeNameById = {},
-  filename = 'srishti-2026-registrations.csv',
+  filename = 'srishti-2027-registrations.csv',
 }) {
   const headers = [
     'Reference ID',
