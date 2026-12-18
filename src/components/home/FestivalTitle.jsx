@@ -8,7 +8,7 @@ export default function FestivalTitle() {
   return (
     <h1 className="mt-6 max-w-[490px]">
       <span className="sr-only">{siteConfig?.brandName || 'Committee Recruitment'}</span>
-      <FestivalLettering className="w-full" />
+      <FestivalLettering typing className="w-full" />
     </h1>
   );
 }

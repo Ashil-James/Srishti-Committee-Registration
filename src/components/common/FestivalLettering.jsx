@@ -1,18 +1,29 @@
 import { glyphs } from './festivalGlyphs';
 
-export default function FestivalLettering({ inline = false, className }) {
+function Glyph({ d, x, step, typing }) {
+  if (!typing) return <path d={d} transform={`translate(${x} 0)`} />;
+
+  return (
+    <g transform={`translate(${x} 0)`} style={{ '--step': step }}>
+      <rect className="title-caret" width="4" height="87" fill="#FF7135" opacity="0" />
+      <path className="title-glyph" d={d} />
+    </g>
+  );
+}
+
+export default function FestivalLettering({ inline = false, typing = false, className }) {
   return (
     <svg aria-hidden="true" viewBox={inline ? "0 0 876 87" : "0 0 494 187"} fill="currentColor" fillRule="evenodd" className={className}>
       {Array.from('SRISHTI', (letter, i) => (
-        <path key={i} d={glyphs[letter]} transform={`translate(${[0, 87, 175, 208, 295, 382, 469][i]} 0)`} />
+        <Glyph key={i} d={glyphs[letter]} x={[0, 87, 175, 208, 295, 382, 469][i]} step={i} typing={typing} />
       ))}
       <g transform={inline ? "translate(536 0)" : "translate(0 100)"} fill="#FF7135">
         {Array.from('2026', (digit, i) => (
-          <path key={i} d={glyphs[digit]} transform={`translate(${87 * i} 0)`} />
+          <Glyph key={i} d={glyphs[digit]} x={87 * i} step={8 + i} typing={typing} />
         ))}
-        {!inline && (
-          <path d="M357 87L402 0H423L378 87ZM392 87L437 0H458L413 87ZM427 87L472 0H493L448 87Z" />
-        )}
+        {!inline && [357, 392, 427].map((x, i) => (
+          <Glyph key={x} d="M0 87L45 0H66L21 87Z" x={x} step={12 + i} typing={typing} />
+        ))}
       </g>
     </svg>
   );
