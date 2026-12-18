@@ -49,7 +49,7 @@ const ICON_MAP = {
 };
 
 /**
- * Resolves a Lucide icon component from its string key in centralized committee data.
+ * Resolves a Lucide icon component from its icon key stored in the committees table.
  */
 export function getCommitteeIcon(iconName) {
   return ICON_MAP[iconName] || Sparkles;

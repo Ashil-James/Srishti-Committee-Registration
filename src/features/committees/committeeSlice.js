@@ -1,5 +1,4 @@
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
-import { COMMITTEES } from '../../data/committees';
 import { fetchCommitteeById, fetchCommittees } from '../../services/committeeService';
 
 export const loadCommittees = createAsyncThunk(
@@ -17,7 +16,8 @@ export const loadCommitteeById = createAsyncThunk(
   'committees/loadById',
   async (committeeId, { rejectWithValue }) => {
     try {
-      return await fetchCommitteeById(committeeId);
+      const committee = await fetchCommitteeById(committeeId);
+      return { committeeId, committee };
     } catch (error) {
       return rejectWithValue(error.message || 'Unable to load committee details.');
     }
@@ -25,13 +25,16 @@ export const loadCommitteeById = createAsyncThunk(
 );
 
 const initialState = {
-  items: COMMITTEES,
+  items: [],
   selectedCommittee: null,
   searchQuery: '',
   selectedCategory: 'All',
   selectedStatus: 'all',
-  loading: false,
+  loading: true,
+  detailLoading: false,
+  initialized: false,
   error: null,
+  detailError: null,
 };
 
 const committeeSlice = createSlice({
@@ -58,34 +61,76 @@ const committeeSlice = createSlice({
     },
     clearCommitteeError(state) {
       state.error = null;
+      state.detailError = null;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(loadCommittees.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+      .addCase(loadCommittees.pending, (state, action) => {
+        const silent = Boolean(action.meta.arg?.silent);
+        if (!state.initialized || !silent) {
+          state.loading = true;
+          state.error = null;
+          state.detailError = null;
+        }
       })
       .addCase(loadCommittees.fulfilled, (state, action) => {
         state.loading = false;
+        state.initialized = true;
+        state.error = null;
+        state.detailError = null;
         state.items = action.payload;
+
+        if (state.selectedCategory !== 'All') {
+          const hasCategory = action.payload.some((committee) =>
+            committee.categories.includes(state.selectedCategory)
+          );
+          if (!hasCategory) {
+            state.selectedCategory = 'All';
+          }
+        }
+
+        if (state.selectedCommittee) {
+          state.selectedCommittee =
+            action.payload.find(
+              (committee) => committee.id === state.selectedCommittee.id
+            ) || null;
+        }
       })
       .addCase(loadCommittees.rejected, (state, action) => {
+        const silent = Boolean(action.meta.arg?.silent);
         state.loading = false;
-        state.error = action.payload || 'Failed to load committees.';
+        state.initialized = true;
+        if (!state.items.length || !silent) {
+          state.error = action.payload || 'Failed to load committees.';
+        }
       })
       .addCase(loadCommitteeById.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+        state.detailLoading = true;
+        state.detailError = null;
       })
       .addCase(loadCommitteeById.fulfilled, (state, action) => {
-        state.loading = false;
-        state.selectedCommittee = action.payload;
+        const { committeeId, committee } = action.payload;
+        state.detailLoading = false;
+        state.detailError = null;
+        state.selectedCommittee = committee;
+
+        if (committee) {
+          const existingIndex = state.items.findIndex(
+            (item) => item.id === committee.id
+          );
+          if (existingIndex >= 0) {
+            state.items[existingIndex] = committee;
+          } else if (state.initialized) {
+            state.items.push(committee);
+          }
+        } else {
+          state.items = state.items.filter((item) => item.id !== committeeId);
+        }
       })
       .addCase(loadCommitteeById.rejected, (state, action) => {
-        state.loading = false;
-        state.selectedCommittee = null;
-        state.error = action.payload || 'Committee not found.';
+        state.detailLoading = false;
+        state.detailError = action.payload || 'Unable to load committee details.';
       });
   },
 });
@@ -101,6 +146,22 @@ export const {
 
 export const selectCommitteesState = (state) => state.committees;
 export const selectAllCommittees = (state) => state.committees.items;
+
+export const selectCommitteeCategories = createSelector(
+  [selectAllCommittees],
+  (items) => {
+    const uniqueCategories = new Set();
+    for (const committee of items) {
+      for (const category of committee.categories || []) {
+        const normalized = typeof category === 'string' ? category.trim() : '';
+        if (normalized) {
+          uniqueCategories.add(normalized);
+        }
+      }
+    }
+    return ['All', ...Array.from(uniqueCategories).sort((a, b) => a.localeCompare(b))];
+  }
+);
 
 export const selectFeaturedCommittees = createSelector([selectAllCommittees], (items) =>
   items.filter((committee) => committee.featured)
@@ -140,6 +201,9 @@ export const selectFilteredCommittees = createSelector(
 );
 
 export const selectCommitteeFromStore = (committeeId) => (state) =>
-  state.committees.items.find((committee) => committee.id === committeeId) || null;
+  state.committees.items.find((committee) => committee.id === committeeId) ||
+  (state.committees.selectedCommittee?.id === committeeId
+    ? state.committees.selectedCommittee
+    : null);
 
 export default committeeSlice.reducer;

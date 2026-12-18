@@ -55,14 +55,13 @@ export default function Success() {
     return <Navigate to="/committees" replace />;
   }
 
-  const { mode, committeeName, applicantName, referenceId, submittedAt } = submissionResponse;
-  const demo = mode === 'mock';
+  const { committeeName, applicantName, referenceId, submittedAt } = submissionResponse;
   const time = submittedAt ? new Date(submittedAt) : null;
   const details = [
     ['Committee', committeeName],
     ['Applicant', applicantName],
     ['Reference ID', referenceId && <ReferenceId value={referenceId} />],
-    [demo ? 'Previewed at' : 'Submitted at', time && Number.isFinite(time.getTime()) && (
+    ['Submitted at', time && Number.isFinite(time.getTime()) && (
       <time dateTime={time.toISOString()}>
         {time.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
       </time>
@@ -82,12 +81,10 @@ export default function Success() {
             <Check size={30} strokeWidth={2.3} aria-hidden="true" />
           </motion.div>
           <h1 id="confirmation" ref={heading} tabIndex={-1} className="section-title mt-5 outline-none">
-            {demo ? 'Demo complete' : 'Application received'}
+            Application received
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#B9BAC1]">
-            {demo
-              ? 'This was a practice submission. Your application was not saved or sent to the committee.'
-              : 'The committee will review your application and contact you by email or phone if you’re shortlisted.'}
+            The committee will review your application and contact you by email or phone if you’re shortlisted.
           </p>
         </div>
 

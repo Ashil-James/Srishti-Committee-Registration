@@ -1,12 +1,16 @@
-﻿import saintgitsLogoImg from '../../assets/logos/saintgits-logo.png';
+﻿import { useSelector } from 'react-redux';
+import saintgitsLogoImg from '../../assets/logos/saintgits-logo.png';
+import { selectSiteConfig } from '../../features/site/siteSlice';
 import FestivalLettering from './FestivalLettering';
 
 export default function BrandLogos() {
+  const siteConfig = useSelector(selectSiteConfig);
+
   return (
     <>
       <img
         src={saintgitsLogoImg}
-        alt="Saintgits College of Engineering (Autonomous)"
+        alt={siteConfig?.institutionName || ''}
         width={326}
         height={72}
         className="h-5 w-auto shrink-0 select-none object-contain min-[375px]:h-6 sm:h-7"

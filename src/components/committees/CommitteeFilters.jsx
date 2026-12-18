@@ -1,8 +1,8 @@
 ﻿import { ChevronDown, SlidersHorizontal } from 'lucide-react';
-import { COMMITTEE_CATEGORIES } from '../../data/committees';
 import { cn } from '../../utils/cn';
 
 export default function CommitteeFilters({
+  categories = ['All'],
   matches,
   selectedCategory,
   onSelectCategory,
@@ -55,7 +55,7 @@ export default function CommitteeFilters({
             onChange={(event) => onSelectCategory(event.target.value)}
             className="field-control h-11 w-full cursor-pointer appearance-none truncate rounded-md border border-[#303136] bg-[#151619] pl-10 pr-9 text-sm transition-colors hover:text-white sm:w-auto sm:border-transparent sm:bg-transparent sm:pl-6 sm:pr-6 sm:[field-sizing:content]"
           >
-            {COMMITTEE_CATEGORIES.map(category => (
+            {categories.map(category => (
               <option key={category} value={category} className="bg-[#151619]">
                 {category === 'All' ? 'All categories' : category}
               </option>

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { closeMobileMenu, selectMobileMenuOpen, toggleMobileMenu } from '../../features/ui/uiSlice';
 import { resetFilters, setSelectedStatus } from '../../features/committees/committeeSlice';
+import { selectSiteConfig } from '../../features/site/siteSlice';
 import { cn } from '../../utils/cn';
 import BrandLogos from './BrandLogos';
 import Button from './Button';
@@ -22,6 +23,7 @@ export default function Navbar() {
   const activePath = details || application ? '/committees' : pathname;
   const dispatch = useDispatch();
   const open = useSelector(selectMobileMenuOpen);
+  const siteConfig = useSelector(selectSiteConfig);
   const header = useRef(null);
   const toggle = useRef(null);
 
@@ -74,8 +76,12 @@ export default function Navbar() {
   return (
     <header ref={header} className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0C0E]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-5 sm:px-6 lg:grid lg:h-[72px] lg:grid-cols-[1fr_auto_1fr] lg:px-8">
-        <Link to="/" onClick={event => handleLink(event, '/')} aria-label="Srishti 2026 home"
-          className="flex min-h-11 items-center gap-3 rounded-sm sm:gap-4 lg:justify-self-start">
+        <Link
+          to="/"
+          onClick={event => handleLink(event, '/')}
+          aria-label={siteConfig?.brandName ? `${siteConfig.brandName} home` : 'Home'}
+          className="flex min-h-11 items-center gap-3 rounded-sm sm:gap-4 lg:justify-self-start"
+        >
           <BrandLogos />
         </Link>
 

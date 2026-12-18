@@ -1,25 +1,46 @@
+import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+  loadCommittees,
   resetFilters,
-  selectMatchingCommittees,
+  selectCommitteeCategories,
   selectCommitteesState,
   selectFilteredCommittees,
+  selectMatchingCommittees,
   setSearchQuery,
   setSelectedCategory,
   setSelectedStatus,
 } from '../features/committees/committeeSlice';
 import PageTransition from '../components/common/PageTransition';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import Button from '../components/common/Button';
 import CommitteeSearch from '../components/committees/CommitteeSearch';
 import CommitteeFilters from '../components/committees/CommitteeFilters';
 import CommitteeGrid from '../components/committees/CommitteeGrid';
 
 export default function Committees() {
   const dispatch = useDispatch();
+  const categories = useSelector(selectCommitteeCategories);
   const matches = useSelector(selectMatchingCommittees);
   const filteredCommittees = useSelector(selectFilteredCommittees);
-  const { searchQuery, selectedCategory, selectedStatus, loading, error } =
-    useSelector(selectCommitteesState);
+  const {
+    items: committees,
+    searchQuery,
+    selectedCategory,
+    selectedStatus,
+    loading,
+    initialized,
+    error,
+  } = useSelector(selectCommitteesState);
+
+  const shouldRefreshOnMount = useRef(initialized);
+  const hasItemsRef = useRef(committees.length > 0);
+
+  useEffect(() => {
+    if (shouldRefreshOnMount.current) {
+      dispatch(loadCommittees({ silent: hasItemsRef.current }));
+    }
+  }, [dispatch]);
 
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
@@ -44,6 +65,7 @@ export default function Committees() {
 
         <div className="mt-3 md:mt-6">
           <CommitteeFilters
+            categories={categories}
             selectedCategory={selectedCategory}
             onSelectCategory={(cat) => dispatch(setSelectedCategory(cat))}
             selectedStatus={selectedStatus}
@@ -60,9 +82,12 @@ export default function Committees() {
         <div className="mt-5 sm:mt-6">
           {loading ? (
             <LoadingSpinner label="Loading organizing committees..." />
-          ) : error ? (
-            <div className="rounded-md border border-red-500/30 bg-red-950/40 p-6 text-sm text-red-300">
-              {error}
+          ) : error && !committees.length ? (
+            <div role="alert" className="flex flex-col items-start justify-between gap-4 rounded-md border border-red-500/30 bg-red-950/40 p-6 text-sm text-red-300 sm:flex-row sm:items-center">
+              <span>{error}</span>
+              <Button variant="secondary" size="sm" onClick={() => dispatch(loadCommittees())}>
+                Retry
+              </Button>
             </div>
           ) : (
             <CommitteeGrid

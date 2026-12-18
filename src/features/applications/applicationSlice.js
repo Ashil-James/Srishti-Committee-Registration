@@ -1,11 +1,27 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { submitCommitteeApplication } from '../../services/applicationService';
+import {
+  fetchApplicationFormOptions,
+  submitCommitteeApplication,
+} from '../../services/applicationService';
+
+export const loadFormOptions = createAsyncThunk(
+  'applications/loadFormOptions',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await fetchApplicationFormOptions();
+    } catch (error) {
+      return rejectWithValue(
+        error.message || 'Unable to load application form options.'
+      );
+    }
+  }
+);
 
 export const submitApplication = createAsyncThunk(
   'applications/submit',
-  async ({ payload, options = {} }, { rejectWithValue }) => {
+  async ({ payload }, { rejectWithValue }) => {
     try {
-      return await submitCommitteeApplication(payload, options);
+      return await submitCommitteeApplication(payload);
     } catch (error) {
       return rejectWithValue(
         error.message || 'Unable to submit your application. Please try again.'
@@ -20,6 +36,11 @@ const initialState = {
   error: null,
   submissionResponse: null,
   lastPayload: null,
+  departments: [],
+  semesters: [],
+  optionsLoading: false,
+  optionsInitialized: false,
+  optionsError: null,
 };
 
 const applicationSlice = createSlice({
@@ -39,6 +60,29 @@ const applicationSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(loadFormOptions.pending, (state, action) => {
+        const silent = Boolean(action.meta.arg?.silent);
+        if (!state.optionsInitialized || !silent) {
+          state.optionsLoading = true;
+          state.optionsError = null;
+        }
+      })
+      .addCase(loadFormOptions.fulfilled, (state, action) => {
+        state.optionsLoading = false;
+        state.optionsInitialized = true;
+        state.optionsError = null;
+        state.departments = action.payload.departments;
+        state.semesters = action.payload.semesters;
+      })
+      .addCase(loadFormOptions.rejected, (state, action) => {
+        const silent = Boolean(action.meta.arg?.silent);
+        state.optionsLoading = false;
+        state.optionsInitialized = true;
+        if ((!state.departments.length && !state.semesters.length) || !silent) {
+          state.optionsError =
+            action.payload || 'Failed to load application form options.';
+        }
+      })
       .addCase(submitApplication.pending, (state, action) => {
         state.submitting = true;
         state.success = false;

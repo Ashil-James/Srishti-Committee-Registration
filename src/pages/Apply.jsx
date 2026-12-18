@@ -1,16 +1,24 @@
-﻿import { useEffect } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeft, ArrowRightLeft } from 'lucide-react';
 import {
+  loadCommitteeById,
+  loadCommittees,
   resetFilters,
   setSelectedStatus,
   selectCommitteeById,
   selectCommitteeFromStore,
+  selectCommitteesState,
 } from '../features/committees/committeeSlice';
-import { resetApplicationState } from '../features/applications/applicationSlice';
+import {
+  loadFormOptions,
+  resetApplicationState,
+  selectApplicationState,
+} from '../features/applications/applicationSlice';
 import { getCommitteeIcon } from '../utils/committeeIcons';
 import PageTransition from '../components/common/PageTransition';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
 import ApplicationForm from '../components/application/ApplicationForm';
 import NotFound from './NotFound';
@@ -19,11 +27,67 @@ export default function Apply() {
   const { committeeId } = useParams();
   const dispatch = useDispatch();
   const committee = useSelector(selectCommitteeFromStore(committeeId));
+  const { loading, detailLoading, error, detailError, initialized } =
+    useSelector(selectCommitteesState);
+  const { optionsInitialized, departments, semesters } =
+    useSelector(selectApplicationState);
+
+  const wasInitializedOnMount = useRef(initialized);
+  const prevCommitteeId = useRef(committeeId);
+  const wasOptionsInitializedOnMount = useRef(optionsInitialized);
+  const hasLoadedOptionsRef = useRef(
+    departments.length > 0 && semesters.length > 0
+  );
 
   useEffect(() => {
     dispatch(selectCommitteeById(committeeId));
     dispatch(resetApplicationState());
-  }, [committeeId, dispatch]);
+
+    const idChanged = prevCommitteeId.current !== committeeId;
+    prevCommitteeId.current = committeeId;
+
+    if (wasInitializedOnMount.current || (idChanged && initialized)) {
+      dispatch(loadCommitteeById(committeeId));
+    }
+  }, [committeeId, initialized, dispatch]);
+
+  useEffect(() => {
+    if (wasOptionsInitializedOnMount.current) {
+      dispatch(loadFormOptions({ silent: hasLoadedOptionsRef.current }));
+    }
+  }, [dispatch]);
+
+  if (!committee && (loading || detailLoading || !initialized)) {
+    return (
+      <PageTransition>
+        <section className="mx-auto max-w-[824px] px-5 pb-12 pt-4 sm:px-8 sm:pb-16 sm:pt-7">
+          <LoadingSpinner label="Loading committee application..." />
+        </section>
+      </PageTransition>
+    );
+  }
+
+  const activeError = error || detailError;
+  if (!committee && activeError) {
+    return (
+      <PageTransition>
+        <section className="mx-auto max-w-[824px] px-5 py-12 sm:px-8">
+          <div role="alert" className="flex flex-col items-start justify-between gap-4 rounded-md border border-red-500/30 bg-red-950/40 p-6 text-sm text-red-300 sm:flex-row sm:items-center">
+            <span>{activeError}</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                dispatch(error ? loadCommittees() : loadCommitteeById(committeeId))
+              }
+            >
+              Retry
+            </Button>
+          </div>
+        </section>
+      </PageTransition>
+    );
+  }
 
   if (!committee) {
     return (

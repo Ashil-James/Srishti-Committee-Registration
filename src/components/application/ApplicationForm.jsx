@@ -5,14 +5,16 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { DEPARTMENTS, SEMESTERS } from '../../data/departments';
 import { applicationSchema } from '../../schemas/applicationSchema';
 import {
   clearApplicationError,
+  loadFormOptions,
   selectApplicationState,
   submitApplication,
 } from '../../features/applications/applicationSlice';
+import { selectSiteConfig } from '../../features/site/siteSlice';
 import Button from '../common/Button';
+import LoadingSpinner from '../common/LoadingSpinner';
 import FormInput from './FormInput';
 import FormSelect from './FormSelect';
 import ExperienceSelector from './ExperienceSelector';
@@ -20,7 +22,16 @@ import ExperienceSelector from './ExperienceSelector';
 export default function ApplicationForm({ committee }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { submitting, error: submitError } = useSelector(selectApplicationState);
+  const siteConfig = useSelector(selectSiteConfig);
+  const {
+    submitting,
+    error: submitError,
+    departments,
+    semesters,
+    optionsLoading,
+    optionsInitialized,
+    optionsError,
+  } = useSelector(selectApplicationState);
 
   const {
     register,
@@ -48,6 +59,32 @@ export default function ApplicationForm({ committee }) {
   useEffect(() => {
     dispatch(clearApplicationError());
   }, [committee.id, dispatch]);
+
+  if ((optionsLoading || !optionsInitialized) && (!departments.length || !semesters.length)) {
+    return <LoadingSpinner label="Loading application form options..." />;
+  }
+
+  if (optionsError && (!departments.length || !semesters.length)) {
+    return (
+      <div role="alert" className="flex flex-col items-start justify-between gap-4 rounded-md border border-red-500/30 bg-red-950/40 p-6 text-sm text-red-300 sm:flex-row sm:items-center">
+        <span>{optionsError}</span>
+        <Button variant="secondary" size="sm" onClick={() => dispatch(loadFormOptions())}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  if (!departments.length || !semesters.length) {
+    return (
+      <div role="alert" className="flex flex-col items-start justify-between gap-4 rounded-md border border-red-500/30 bg-red-950/40 p-6 text-sm text-red-300 sm:flex-row sm:items-center">
+        <span>Application options (departments or semesters) are not available in the database.</span>
+        <Button variant="secondary" size="sm" onClick={() => dispatch(loadFormOptions())}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   const onSubmit = async (validatedData) => {
     const payload = {
@@ -99,7 +136,7 @@ export default function ApplicationForm({ committee }) {
           id="department"
           label="Department"
           placeholder="Select department"
-          options={DEPARTMENTS}
+          options={departments}
           value={department}
           disabled={submitting}
           error={errors.department?.message}
@@ -109,7 +146,7 @@ export default function ApplicationForm({ committee }) {
           id="semester"
           label="Semester"
           placeholder="Select semester"
-          options={SEMESTERS}
+          options={semesters}
           value={semester}
           disabled={submitting}
           error={errors.semester?.message}
@@ -137,7 +174,7 @@ export default function ApplicationForm({ committee }) {
           label="Email address"
           type="email"
           required
-          placeholder="you@saintgits.org"
+          placeholder={siteConfig?.emailPlaceholder || 'Enter your email address'}
           autoComplete="email"
           disabled={submitting}
           error={errors.email?.message}
