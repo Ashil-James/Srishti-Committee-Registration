@@ -15,6 +15,7 @@ import {
   Mail,
   MapPin,
   Mic,
+  Music,
   Presentation,
   Printer,
   School,
@@ -46,6 +47,7 @@ const ICON_MAP = {
   School,
   Users,
   Presentation,
+  Music,
 };
 
 /**
