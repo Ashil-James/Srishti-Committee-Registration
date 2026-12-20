@@ -161,18 +161,44 @@
   .title-caret { animation-name: show-caret; }
 }
 
-.ascii-highlight { display: none; }
-@keyframes ascii-sweep {
-  0% { mask-position: 100% 0; }
-  55%, 100% { mask-position: 0 0; }
+.blueprint-spark { opacity: 0; }
+@keyframes assemble-sparks {
+  0%, 100% { transform: translate(var(--dx), var(--dy)); opacity: .85; }
+  20%, 82% { transform: translate(0, 0); opacity: 1; }
+  24%, 78% { transform: translate(0, 0); opacity: 0; }
 }
-
+@keyframes trace-block {
+  0%, 12%, 91%, 100% { stroke-dashoffset: 520; opacity: 0; }
+  28%, 79% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes fill-block {
+  0%, 36%, 78%, 100% { opacity: 0; }
+  48%, 68% { opacity: 1; }
+}
+@keyframes connect-tagline {
+  from { transform: scaleX(0); }
+}
+@keyframes reveal-tagline {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .blueprint-spark, .block-wire, .block-solid {
+    animation: 9s ease-in-out var(--delay) infinite backwards;
+  }
+  .blueprint-spark { animation-name: assemble-sparks; }
+  .block-wire { animation-name: trace-block; stroke-dasharray: 520; }
+  .block-solid { animation-name: fill-block; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .ascii-highlight {
-    display: block;
-    mask: linear-gradient(115deg, transparent 42%, black 50%, transparent 58%) 100% 0 / 300% 100%;
-    filter: brightness(1.55);
-    animation: ascii-sweep 7s ease-in-out var(--typing-duration) infinite;
+  .festival-tagline {
+    animation: reveal-tagline .4s ease-out var(--typing-duration) backwards;
+  }
+  .tagline-line {
+    transform-origin: left;
+    animation: connect-tagline .55s ease-out var(--typing-duration) backwards;
+  }
+  .festival-tagline > span:last-child {
+    animation: reveal-tagline .4s ease-out calc(var(--typing-duration) + .4s) backwards;
   }
   .nav-link::after { transition: transform 180ms ease-out; }
   .action-button:active { transform: scale(.98); }

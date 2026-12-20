@@ -1,9 +1,9 @@
-﻿import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ArrowRight } from 'lucide-react';
 import { resetFilters, selectCommitteesState } from '../../features/committees/committeeSlice';
 import { selectSiteState } from '../../features/site/siteSlice';
 import Button from '../common/Button';
-import FestivalArt from './FestivalArt';
+import FestivalArt, { Tagline } from './FestivalArt';
 import FestivalTitle from './FestivalTitle';
 
 export default function Hero() {
@@ -35,6 +35,7 @@ export default function Hero() {
             {statusText}
           </p>
           <FestivalTitle />
+          <Tagline className="mt-4 flex max-w-[490px] text-[clamp(10px,3.3vw,15px)] md:hidden" />
           {siteConfig?.heroSubtitle ? (
             <p className="mt-5 max-w-[460px] text-base leading-relaxed text-[#B9BAC1] lg:text-[17px]">
               {siteConfig.heroSubtitle}
