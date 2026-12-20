@@ -25,7 +25,12 @@ export default function FAQ() {
     }
   }, [dispatch]);
 
-  const contactDigits = siteConfig?.contactPhone?.replace(/\D/g, '') || '';
+  const contacts = (siteConfig?.contacts || [])
+    .map((contact) => ({
+      ...contact,
+      digits: contact.phone?.replace(/\D/g, '') || '',
+    }))
+    .filter((contact) => contact.name && contact.digits);
 
   return (
     <PageTransition>
@@ -63,18 +68,23 @@ export default function FAQ() {
             />
           )}
 
-          {siteConfig?.contactName && contactDigits && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          {contacts.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm">
               <p className="text-[#B9BAC1]">Still have questions?</p>
-              <a
-                href={`https://wa.me/${contactDigits}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 font-medium text-[#FF804B] transition-colors hover:text-[#FFAA7F]"
-              >
-                <MessageCircle size={16} aria-hidden="true" />
-                WhatsApp {siteConfig.contactName}
-              </a>
+              <div className="flex flex-wrap items-center gap-x-5">
+                {contacts.map((contact) => (
+                  <a
+                    key={`${contact.name}-${contact.digits}`}
+                    href={`https://wa.me/${contact.digits}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 font-medium text-[#FF804B] transition-colors hover:text-[#FFAA7F]"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" />
+                    WhatsApp {contact.name}
+                  </a>
+                ))}
+              </div>
             </div>
           )}
         </div>

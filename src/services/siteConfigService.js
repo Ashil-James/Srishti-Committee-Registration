@@ -1,7 +1,36 @@
 import { getSupabaseClient } from '../lib/supabase';
 import { normalizeSupabaseError } from './api';
 
+function normalizeContacts(row) {
+  const list = Array.isArray(row.contacts)
+    ? row.contacts
+        .filter((entry) => entry && typeof entry.name === 'string' && typeof entry.phone === 'string')
+        .map((entry) => ({
+          name: entry.name.trim(),
+          phone: entry.phone.trim(),
+        }))
+        .filter((entry) => entry.name && entry.phone)
+    : [];
+
+  if (list.length > 0) {
+    return list;
+  }
+
+  if (row.contact_name && row.contact_phone) {
+    return [
+      {
+        name: String(row.contact_name).trim(),
+        phone: String(row.contact_phone).trim(),
+      },
+    ];
+  }
+
+  return [];
+}
+
 function mapSiteConfigRow(row) {
+  const contacts = normalizeContacts(row);
+
   return {
     id: row.id,
     brandName: row.brand_name,
@@ -15,6 +44,7 @@ function mapSiteConfigRow(row) {
     copyrightText: row.copyright_text,
     contactName: row.contact_name,
     contactPhone: row.contact_phone,
+    contacts,
     emailPlaceholder: row.email_placeholder,
     socialLinks: Array.isArray(row.social_links) ? row.social_links : [],
   };

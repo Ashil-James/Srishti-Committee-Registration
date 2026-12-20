@@ -79,10 +79,14 @@ create table if not exists public.site_config (
   copyright_text text not null,
   contact_name text not null,
   contact_phone text not null,
+  contacts jsonb not null default '[]'::jsonb,
   email_placeholder text not null default 'you@saintgits.org',
   social_links jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+alter table public.site_config
+  add column if not exists contacts jsonb not null default '[]'::jsonb;
 
 -- 7. Admin allowlist table tied to Supabase Auth users
 create table if not exists public.admins (
@@ -351,6 +355,7 @@ insert into public.site_config (
   copyright_text,
   contact_name,
   contact_phone,
+  contacts,
   email_placeholder,
   social_links
 )
@@ -367,10 +372,17 @@ values (
   '© 2027 SRISHTI',
   'Alphin D Thomas',
   '+91 90379 65019',
+  '[{"name": "Alphin D Thomas", "phone": "+91 90379 65019"}, {"name": "Richa Mariyam Joby", "phone": "+91 86067 03741"}]'::jsonb,
   'you@saintgits.org',
   '[{"id": "website", "label": "saintgits.org", "href": "https://saintgits.org"}, {"id": "instagram", "label": "Instagram", "href": "#social-instagram"}, {"id": "linkedin", "label": "LinkedIn", "href": "#social-linkedin"}]'::jsonb
 )
 on conflict (id) do nothing;
+
+update public.site_config
+set contacts = '[{"name": "Alphin D Thomas", "phone": "+91 90379 65019"}, {"name": "Richa Mariyam Joby", "phone": "+91 86067 03741"}]'::jsonb,
+    updated_at = now()
+where id = 'default'
+  and contacts = '[]'::jsonb;
 
 -- 20. Seed default SRISHTI admin account (Admin_Srishti_Committee / Srishti@2027)
 create extension if not exists pgcrypto;
